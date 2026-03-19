@@ -169,6 +169,7 @@ typedef struct {
 } Rule;
 
 /* function declarations */
+
 static void applyrules(Client *c);
 static int applysizehints(Client *c, int *x, int *y, int *w, int *h, int interact);
 static void arrange(Monitor *m);
@@ -264,6 +265,7 @@ static int xerrordummy(Display *dpy, XErrorEvent *ee);
 static int xerrorstart(Display *dpy, XErrorEvent *ee);
 static void xrdb(const Arg *arg);
 static void zoom(const Arg *arg);
+static void tagandview(const Arg *arg);
 
 static pid_t getparentprocess(pid_t p);
 static int isdescprocess(pid_t p, pid_t c);
@@ -877,22 +879,33 @@ focus(Client *c)
 {
 	if (!c || !ISVISIBLE(c))
 		for (c = selmon->stack; c && !ISVISIBLE(c); c = c->snext);
+
 	if (selmon->sel && selmon->sel != c)
 		unfocus(selmon->sel, 0);
+
 	if (c) {
+		/* 🔥 warp cursor to center of focused window */
+		XWarpPointer(dpy, None, c->win, 0, 0, 0, 0, c->w/2, c->h/2);
+
 		if (c->mon != selmon)
 			selmon = c->mon;
+
 		if (c->isurgent)
 			seturgent(c, 0);
+
 		detachstack(c);
 		attachstack(c);
+
 		grabbuttons(c, 1);
+
 		XSetWindowBorder(dpy, c->win, scheme[SchemeSel][ColBorder].pixel);
+
 		setfocus(c);
 	} else {
 		XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
 		XDeleteProperty(dpy, root, netatom[NetActiveWindow]);
 	}
+
 	selmon->sel = c;
 	drawbars();
 }
@@ -2196,6 +2209,13 @@ view(const Arg *arg)
 		selmon->tagset[selmon->seltags] = arg->ui & TAGMASK;
 	focus(NULL);
 	arrange(selmon);
+}
+
+static void
+tagandview(const Arg *arg)
+{
+	tag(arg);
+	view(arg);
 }
 
 pid_t
