@@ -24,7 +24,7 @@ static char *colors[][3] = {
 };
 
 /* tagging */
-static const char *tags[] = { "", "", "", "", "", "", "", "", "" };
+static const char *tags[] = { "", "", "", "" };
 
 static const Rule rules[] = {
 	/* xprop(1):
@@ -38,6 +38,7 @@ static const Rule rules[] = {
 	// { "firefox",   		NULL,     NULL,           1 << 2,    0,          0,          -1,        -1 },
 	{ "St",                 NULL,     NULL,           0,         0,          1,           0,        -1 },
 	{ NULL,                 NULL,     "Event Tester", 0,         0,          0,           1,        -1 }, /* xev */
+	{ "Spotify", NULL, NULL, 1 << 3, 1, -1 },
 };
 
 /* layout(s) */
@@ -67,7 +68,9 @@ static const Layout layouts[] = {
 static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont};
 static const char *termcmd[]  = { "st", NULL };
-static const char *wallpapercmd[] = { "/home/xubm/.local/bin/set_wallpaper", NULL };
+static const char *wallpapercmd[] = { "/home/xubm/.local/bin/wallpaper-scripts/random_wallpaper", NULL };
+static const char *wallpaper_previewcmd[] = { "/home/xubm/.local/bin/wallpaper-scripts/wallpaper-preview-selection", NULL };
+
 
 static Key keys[] = {
 	/* modifier                     key        function        argument */
@@ -101,6 +104,10 @@ static Key keys[] = {
 	{ MODKEY,                       XK_F5,     xrdb,           {.v = NULL } },
 	// MY KEYBINDS
 	{ MODKEY, XK_apostrophe, spawn, {.v = wallpapercmd } },
+	{ MODKEY|ShiftMask, XK_apostrophe, spawn, {.v = wallpaper_previewcmd } },
+	{ MODKEY|ShiftMask, XK_m, view, {.ui = 1 << 3 } },
+	{ MODKEY, XK_m, spawn, SHCMD("spotify & sleep 1.0; xdotool key super+4") },
+
 	TAGKEYS(                        XK_1,                      0)
 	TAGKEYS(                        XK_2,                      1)
 	TAGKEYS(                        XK_3,                      2)
